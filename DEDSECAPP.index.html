@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEDSEC // JOIN US</title>
+    <style>
+        /* DedSec Atmosferi ve Arka Plan */
+        body {
+            background-color: #050505;
+            color: #00ffcc;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        /* Kocaman DedSec Başlığı */
+        .title-container {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #00ffcc;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.6);
+            letter-spacing: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 100px; /* Yazı gelmeden önce ekranın kaymasını önler */
+            display: inline-block;
+        }
+
+        /* Glitch Efekti (Yazı tamamlanınca devreye girer) */
+        .glitch-active {
+            animation: glitch 1s infinite;
+        }
+
+        /* Join Us Butonu ve Alt Panel (Başta Gizli) */
+        .join-panel {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+            text-align: center;
+        }
+
+        .join-btn {
+            background: transparent;
+            border: 2px solid #ff0055;
+            color: #ff0055;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 5px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .join-btn:hover {
+            background-color: #ff0055;
+            color: #000;
+            box-shadow: 0 0 25px #ff0055;
+            transform: scale(1.05);
+        }
+
+        /* Üye Sayacı Alanı */
+        .counter-box {
+            margin-top: 25px;
+            font-size: 1.2rem;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        .counter-num {
+            color: #00ffcc;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00ffcc;
+        }
+
+        /* DedSec Glitch Efekt Kodları */
+        @keyframes glitch {
+            0% { transform: skew(0deg); text-shadow: 3px 2px #ff0055; }
+            20% { transform: skew(-2deg); text-shadow: -3px -2px #00ffcc; }
+            40% { transform: skew(1deg); }
+            60% { transform: skew(-1deg); text-shadow: 2px -2px #ff0055; }
+            80% { transform: skew(2deg); }
+            100% { transform: skew(0deg); text-shadow: 3px 2px #ff0055; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Büyük Başlık Alanı -->
+    <div class="title-container" id="dedsecTitle"></div>
+
+    <!-- Sonradan Açılan Kayıt Paneli -->
+    <div class="join-panel" id="joinPanel">
+        <button class="join-btn" onclick="joinDedsec()">JOIN US</button>
+        <div class="counter-box">
+            TOPLAM ÜYE: <span class="counter-num" id="memberCounter">0</span>
+        </div>
+    </div>
+
+    <script>
+        const titleText = "DEDSEC";
+        const titleContainer = document.getElementById('dedsecTitle');
+        const joinPanel = document.getElementById('joinPanel');
+        const memberCounter = document.getElementById('memberCounter');
+        
+        let charIndex = 0;
+
+        // Tarayıcı hafızasından mevcut üye sayısını çek (Yoksa 1337'den başlat)
+        if (!localStorage.getItem('dedsecMembers')) {
+            localStorage.setItem('dedsecMembers', '1337'); 
+        }
+        memberCounter.innerText = localStorage.getItem('dedsecMembers');
+
+        // 1. "Tak Tak Tak" Teker Teker Yazma Fonksiyonu
+        function typeWriter() {
+            if (charIndex < titleText.length) {
+                titleContainer.innerHTML += titleText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 250); // Harflerin çıkış hızı (milisaniye)
+            } else {
+                // Yazma işlemi bittiğinde tetiklenecek olaylar:
+                titleContainer.classList.add('glitch-active'); // Glitch efektini başlat
+                showButton(); // Butonu göster
+            }
+        }
+
+        // 2. Butonu ve Sayacı Ortaya Çıkarma
+        function showButton() {
+            joinPanel.style.opacity = "1";
+            joinPanel.style.transform = "translateY(0)";
+        }
+
+        // 3. Tıklayınca 1 Kişi Ekleme ve Hafızaya Kaydetme
+        function joinDedsec() {
+            let currentMembers = parseInt(localStorage.getItem('dedsecMembers'));
+            currentMembers += 1;
+            
+            // Yeni sayıyı hafızaya kaydet ve ekranda güncelle
+            localStorage.setItem('dedsecMembers', currentMembers);
+            memberCounter.innerText = currentMembers;
+
+            // Görsel geri bildirim (Buton metnini değiştir)
+            const btn = document.querySelector('.join-btn');
+            btn.innerText = "SİSTEME DAHİL OLDUNUZ";
+            btn.style.borderColor = "#00ffcc";
+            btn.style.color = "#00ffcc";
+            btn.disabled = true; // Tekrar tekrar basılmasını engelle
+        }
+
+        // Sayfa yüklendiğinde daktilo efektini otomatik başlat
+        window.onload = typeWriter;
+    </script>
+
+</body>
+</html>
